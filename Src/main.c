@@ -81,7 +81,7 @@ int main(void)
 	SCH_Add_Task(PCF_read, 13, 23);
 
 
-	SCH_Add_Task(Start_Sending_Sms_Message, 6000*5, 6000*60*24*30);
+//	SCH_Add_Task(Start_Sending_Sms_Message, 6000*5, 6000*60*24*30);
 #if(ESTOP_BUTTON == 1)
 	SCH_Add_Task(Estop_Processing, 1, 10);
 	SCH_Add_Task(Clear_All, 9, 203);

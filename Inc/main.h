@@ -119,6 +119,7 @@ void Error_Handler(void);
 #define		CHUONG_DUONG_HOME_197			197
 #define 	HUNG_VUONG_1_198				198
 
+#define		A1_VICO_LAND_203				203
 #define		N4_HOA_KHANH_204 				204
 #define		HIM_LAM_RIVER_SIDE_207 			207
 #define		CHARM_PLAZA_208					208
@@ -173,6 +174,10 @@ void Error_Handler(void);
 #define 	TARA_327						327
 #define 	TARA_328						328
 
+#define		DAM_PHU_MY_331					331
+
+#define		IHOME_332						332
+
 #define		THE_LIGHT_1_333					333
 #define		THE_LIGHT_1_334					334
 #define		HOANG_ANH_1_336					336
@@ -182,6 +187,7 @@ void Error_Handler(void);
 #define 	PHU_MY_THUAN_341				341
 #define		PHONG_BAC_CT01_342				342
 #define		PHONG_BAC_CT03_343				343
+#define		IHOME_344						344
 #define 	HOANG_ANH_THANH_BINH_345		345
 #define 	HOANG_ANH_THANH_BINH_346		346
 #define 	PHUC_YEN_347					347
@@ -213,6 +219,9 @@ void Error_Handler(void);
 #define		CC_8X_PLUS_374					374
 #define		EHOME_3_BLOCK_A0_375			375
 #define		FLORA_ANHDAO_383				383
+#define		RIVA_PARK_385					385
+
+#define		THANHBINH_BINHDUONG_386					386
 
 #define		Ebox_387						387
 #define		Ebox_388						388
@@ -221,6 +230,14 @@ void Error_Handler(void);
 
 
 #define		Ebox_392						392
+
+#define		Ebox_399						392
+#define		Ebox_392						392
+#define		Ebox_392						392
+#define		Ebox_392						392
+#define		Ebox_392						392
+#define		Ebox_392						392
+
 
 
 #define 	BEEP_ON							1

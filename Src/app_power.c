@@ -316,7 +316,7 @@ void Set_MAX_TOTAL_CURRENT(void)
             break;
         }
     }
-    DEBUG_POWER(sprintf((char*) strtmpPower, "MAX_TOTAL_CURRENT = %d\r\n", (int) MAX_TOTAL_CURRENT););
+    DEBUG_POWER(sprintf((char*) strtmpPower, "\r\nMAX_TOTAL_CURRENT = %d\r\n", (int) MAX_TOTAL_CURRENT););
     DEBUG_POWER(UART3_SendToHost((uint8_t *)strtmpPower););
 
 }
@@ -511,6 +511,7 @@ uint32_t Get_Main_Current(void){
 
 uint8_t Is_Main_Current_Over_Max_Current(void)
 {
+#if (VERSION_EBOX == VERSION_6_WITH_8CT_20A)
     static uint32_t last_check_tick = 0;
     static uint8_t over_count = 0;
     static uint8_t overcurrentcount = 0;
@@ -550,6 +551,7 @@ uint8_t Is_Main_Current_Over_Max_Current(void)
     {
         over_count = 0;
     }
+#endif
 
     return 0;
 }
@@ -663,7 +665,7 @@ void Node_Update(uint8_t outletID, uint32_t current, uint8_t voltage, uint8_t po
 		}
 #else
 		if(tempOutletID >= 2){
-			if(Main.nodes[tempOutletID].current < MAX_CURRENT){
+			if(Main.nodes[tempOutletID].current < MAX_CURRENT  && (Main.nodes[tempOutletID].nodeStatus != NODE_READY)){
 				tempCurrent = (float)(Main.nodes[tempOutletID].current)/100000;//in mA	// /100
 				tempPower = (float)(Main.nodes[tempOutletID].voltage * tempCurrent * Main.nodes[tempOutletID].powerFactor);
 			} else {
@@ -681,12 +683,20 @@ void Node_Update(uint8_t outletID, uint32_t current, uint8_t voltage, uint8_t po
 					Main.nodes[tempOutletID].energy = Main.nodes[tempOutletID].energy + tempEnergy;
 
 					Main.nodes[tempOutletID].workingTime++;
-//					Eeprom_Update_Outlet_Energy(tempOutletID, Main.nodes[tempOutletID].energy);
+					Eeprom_Update_Outlet_Energy(tempOutletID, Main.nodes[tempOutletID].energy, 0);
 				}
 
+			}else {
+				if(Is_Publishing_Message()){
+					if(counter_to_reset_energy_outlet[tempOutletID] < 60){
+						counter_to_reset_energy_outlet[tempOutletID]++;
+					} else {
+						Main.nodes[tempOutletID].energy = 0;
+					}
+				}
 			}
 		} else {
-			if(Main.nodes[tempOutletID].current < MAX_CURRENT_1){
+			if(Main.nodes[tempOutletID].current < MAX_CURRENT_1  && (Main.nodes[tempOutletID].nodeStatus != NODE_READY)){
 				tempCurrent = (float)(Main.nodes[tempOutletID].current)/100000;//in mA	// /100
 				tempPower = (float)(Main.nodes[tempOutletID].voltage * tempCurrent * Main.nodes[tempOutletID].powerFactor);
 			} else {
@@ -704,19 +714,25 @@ void Node_Update(uint8_t outletID, uint32_t current, uint8_t voltage, uint8_t po
 					Main.nodes[tempOutletID].energy = Main.nodes[tempOutletID].energy + tempEnergy;
 
 					Main.nodes[tempOutletID].workingTime++;
-//					Eeprom_Update_Outlet_Energy(tempOutletID, Main.nodes[tempOutletID].energy);
+					Eeprom_Update_Outlet_Energy(tempOutletID, Main.nodes[tempOutletID].energy, 0);
 				}
 
 			} else {
-				Main.nodes[tempOutletID].energy = 0;
-				Main.nodes[tempOutletID].workingTime = 0;
+				if(Is_Publishing_Message()){
+					if(counter_to_reset_energy_outlet[tempOutletID] < 60){
+						counter_to_reset_energy_outlet[tempOutletID]++;
+					} else {
+						Main.nodes[tempOutletID].energy = 0;
+					}
+				}
 			}
 		}
 
 #endif
 		Update_Max_Node_Current(tempOutletID, Main.nodes[tempOutletID].current);
+
 		if(tempOutletID == 0){
-			DEBUG_POWER(sprintf((char*) strtmpPower, "%d\t", (int) tempOutletID););
+			DEBUG_POWER(sprintf((char*) strtmpPower, "\r\n%d\t", (int) tempOutletID););
 			DEBUG_POWER(UART3_SendToHost((uint8_t *)strtmpPower););
 //			DEBUG_POWER(sprintf((char*) strtmpPower, "pf:%d\t", (int) Main.nodes[tempOutletID].powerFactor););
 //			DEBUG_POWER(UART3_SendToHost((uint8_t *)strtmpPower););

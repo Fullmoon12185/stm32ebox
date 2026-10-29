@@ -216,22 +216,22 @@
 
 //this is for 20A
 #define		CT_20A_THRESHOLD_1							400
-#define		CT_20A_COEFF_1								2650
+#define		CT_20A_COEFF_1								2643
 
 #define		CT_20A_THRESHOLD_2							300
-#define		CT_20A_COEFF_2								2650
+#define		CT_20A_COEFF_2								2643
 
 #define		CT_20A_THRESHOLD_3							200
-#define		CT_20A_COEFF_3								2650
+#define		CT_20A_COEFF_3								2645
 
 #define		CT_20A_THRESHOLD_4							100
-#define		CT_20A_COEFF_4								2670
+#define		CT_20A_COEFF_4								2650
 
 #define		CT_20A_THRESHOLD_5							50
-#define		CT_20A_COEFF_5								2670
+#define		CT_20A_COEFF_5								2655
 
 #define		CT_20A_THRESHOLD_6							0
-#define		CT_20A_COEFF_6								2670
+#define		CT_20A_COEFF_6								2630
 
 
 #elif(VERSION_EBOX == VERSION_6_WITH_8CT_20A)
@@ -616,7 +616,7 @@ void ADC1_Init(void)
   */
   sConfig.Channel = ADC_CHANNEL_0;
   sConfig.Rank = ADC_REGULAR_RANK_1;
-  sConfig.SamplingTime = ADC_SAMPLETIME_41CYCLES_5;
+  sConfig.SamplingTime = ADC_SAMPLETIME_71CYCLES_5;
   if (HAL_ADC_ConfigChannel(&ADC1Handle, &sConfig) != HAL_OK)
   {
     Error_Handler();
@@ -1126,23 +1126,6 @@ void PowerConsumption_FSM(void){
 				}
 #endif
 
-//				if(i == 0)
-//				{
-//					sprintf((char*) strtmp, "%d: %d\t", (int) i, (int) PowerFactor[i]);
-//					UART3_SendToHost((uint8_t *)strtmp);
-//					sprintf((char*) strtmp, "%d\t", (int) tempPowerFactor);
-//					UART3_SendToHost((uint8_t *)strtmp);
-//					sprintf((char*) strtmp, "%d\t", (int) tempIrmsADCValue);
-//					UART3_SendToHost((uint8_t *)strtmp);
-//
-//					sprintf((char*) strtmp, "%d\t", (int) array_Of_Average_Vrms_ADC_Values[i]);
-//					UART3_SendToHost((uint8_t *)strtmp);
-//
-//					sprintf((char*) strtmp, "%d\r\n", (int) AdcBufferAveragePeakPeak[i]/NUMBER_OF_SAMPLES_FOR_SMA);
-//					UART3_SendToHost((uint8_t *)strtmp);
-//				}
-
-
 #if(VERSION_EBOX == 2 || VERSION_EBOX == 3)
 				uint8_t voltage = VOLTAGE_USAGE;
 				if(tempIrmsADCValue >= THRESHOLD_1){
@@ -1261,7 +1244,7 @@ void PowerConsumption_FSM(void){
 				}
 #elif(VERSION_EBOX == VERSION_5_WITH_8CT_10A_2CT_20A)
 				uint8_t voltage = VOLTAGE_USAGE;
-				if(i != CT_20A_1 && i != CT_20A_2){
+				if(i > CT_20A_2){
 					if(tempIrmsADCValue >= CT_10A_THRESHOLD_1){
 						Node_Update(i, (array_Of_Average_Irms_ADC_Values[i]* CT_10A_COEFF_1)/NUMBER_OF_SAMPLES_FOR_SMA , voltage, PowerFactor[i], 1);
 					} else if(tempIrmsADCValue >= CT_10A_THRESHOLD_2A){
@@ -1299,7 +1282,8 @@ void PowerConsumption_FSM(void){
 					} else {
 						Node_Update(i, (array_Of_Average_Irms_ADC_Values[i]* CT_10A_COEFF_16)/NUMBER_OF_SAMPLES_FOR_SMA , voltage, PowerFactor[i], 1);
 					}
-				} else {
+				}
+				if(i <= CT_20A_2)	{
 					if(tempIrmsADCValue >= CT_20A_THRESHOLD_1){
 						Node_Update(i, (array_Of_Average_Irms_ADC_Values[i]* CT_20A_COEFF_1)/NUMBER_OF_SAMPLES_FOR_SMA , voltage, PowerFactor[i], 1);
 					} else if(tempIrmsADCValue >= CT_20A_THRESHOLD_2){
@@ -1310,6 +1294,8 @@ void PowerConsumption_FSM(void){
 						Node_Update(i, (array_Of_Average_Irms_ADC_Values[i]* CT_20A_COEFF_4)/NUMBER_OF_SAMPLES_FOR_SMA , voltage, PowerFactor[i], 1);
 					} else if(tempIrmsADCValue >= CT_20A_THRESHOLD_5){
 						Node_Update(i, (array_Of_Average_Irms_ADC_Values[i]* CT_20A_COEFF_5)/NUMBER_OF_SAMPLES_FOR_SMA , voltage, PowerFactor[i], 1);
+					}else {
+						Node_Update(i, (array_Of_Average_Irms_ADC_Values[i]* CT_20A_COEFF_6)/NUMBER_OF_SAMPLES_FOR_SMA , voltage, PowerFactor[i], 1);
 					}
 				}				
 

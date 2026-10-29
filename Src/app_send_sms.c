@@ -144,6 +144,13 @@ Content:
 7.2
 7.3
 - increase adc reading cycles from 41.5 to 71.5
+
+7,4
+- adjust timer
+- remove sending sms after booting
+
+7.5
+- adjust timer
 */
 
 
@@ -156,9 +163,9 @@ Content:
 #elif(VERSION_EBOX == VERSION_4_WITH_8CT_5A_2CT_10A)
 	const uint8_t firmwareVersion[] =  "4.1.6-";
 #elif(VERSION_EBOX == VERSION_5_WITH_8CT_10A_2CT_20A)
-	const uint8_t firmwareVersion[] =  "5.3.3-";
+	const uint8_t firmwareVersion[] =  "5.7.4-";
 #elif(VERSION_EBOX == VERSION_6_WITH_8CT_20A)
-	const uint8_t firmwareVersion[] =  "6.7.3-";
+	const uint8_t firmwareVersion[] =  "6.7.5-";
 
 #endif
 
