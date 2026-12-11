@@ -124,7 +124,7 @@ void Test10(void){
 		e++;
 		l++;
 	//	HAL_Delay(1000);
-		Eeprom_Write_Outlet (i, s, e, l, w);
+//		Eeprom_Write_Outlet (i, s, e, l, w);
 		HAL_Delay(100);
 		s = 0;
 		e = 0;
@@ -138,9 +138,9 @@ void Test10(void){
 void Test11(void){
 
 	for(uint8_t i = 0; i < 10; i ++){
-		Eeprom_Write_Outlet (i, 0, 0, 0, 0);
+//		Eeprom_Write_Outlet (i, 0, 0, 0, 0);
 		HAL_Delay(100);
-		Eeprom_Update_LimitEnergy(i, 0);
+//		Eeprom_Update_LimitEnergy(i, 0);
 //		HAL_Delay(1000);
 	}
 }

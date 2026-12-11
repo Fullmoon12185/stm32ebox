@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="${BUILD_DIR:-${ROOT_DIR}/build/Release}"
 CROSS_COMPILE="${CROSS_COMPILE:-arm-none-eabi-}"
+MODBUS_MODEL="${MODBUS_MODEL:-0x02}"
 CC="${CROSS_COMPILE}gcc"
 OBJCOPY="${CROSS_COMPILE}objcopy"
 SIZE="${CROSS_COMPILE}size"
@@ -41,6 +42,7 @@ COMMON_FLAGS=(
 	-O3
 	-std=gnu11
 	-DUSE_HAL_DRIVER
+	-DMODBUS_MODEL=${MODBUS_MODEL}
 	-DSTM32F103xB
 )
 
