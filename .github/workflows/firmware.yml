@@ -1,0 +1,47 @@
+name: Build firmware
+
+on:
+  push:
+    branches:
+      - dev
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install ARM GCC toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gcc-arm-none-eabi binutils-arm-none-eabi
+
+      - name: Build firmware
+        run: bash scripts/build-firmware.sh
+
+      - name: Upload firmware artifact
+        if: startsWith(github.ref, 'refs/heads/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ github.sha }}
+          path: |
+            build/Release/eBoxK2.elf
+            build/Release/eBoxK2.hex
+            build/Release/eBoxK2.bin
+
+    #   - name: Create GitHub release
+    #     if: startsWith(github.ref, 'refs/tags/v')
+    #     env:
+    #       GH_TOKEN: ${{ github.token }}
+    #     run: >-
+    #       gh release create "$GITHUB_REF_NAME"
+    #       build/Release/eBoxK2.elf
+    #       build/Release/eBoxK2.hex
+    #       build/Release/eBoxK2.bin
+    #       --generate-notes
