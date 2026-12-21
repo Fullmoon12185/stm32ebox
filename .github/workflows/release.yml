@@ -37,12 +37,42 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release create "$GITHUB_REF_NAME"
-          # build/Release/eBoxK2.elf
-          build/Release/eBoxK2.hex
-          # build/Release/eBoxK2.bin
-          --generate-notes
+        run: |
+          release_assets=(build/Release/eBoxK2.elf)
+          has_firmware_image=false
+          for extension in bin hex; do
+            image="build/Release/eBoxK2.${extension}"
+            if [[ -s "$image" ]]; then
+              ls -lh "$image"
+              release_assets+=("$image")
+              has_firmware_image=true
+            fi
+          done
+          if [[ "$has_firmware_image" != true ]]; then
+            echo "::error::Neither eBoxK2.bin nor eBoxK2.hex was created."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "${release_assets[@]}" --generate-notes
+
+      - name: Verify firmware image is attached to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ASSETS="$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name')"
+          printf 'Release assets:\n%s\n' "$ASSETS"
+          has_firmware_image=false
+          for extension in bin hex; do
+            image="eBoxK2.${extension}"
+            if grep -Fxq "$image" <<< "$ASSETS"; then
+              echo "Verified release contains $image."
+              has_firmware_image=true
+            fi
+          done
+          if [[ "$has_firmware_image" != true ]]; then
+            echo "::error::The release contains neither eBoxK2.bin nor eBoxK2.hex."
+            exit 1
+          fi
 
       - name: Notify Zalo Bot ChipFC
         if: startsWith(github.ref, 'refs/tags/v')

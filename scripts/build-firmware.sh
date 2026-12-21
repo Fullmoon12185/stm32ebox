@@ -77,7 +77,29 @@ ELF_FILE="${BUILD_DIR}/eBoxK2.elf"
 	-o "$ELF_FILE"
 
 "$SIZE" "$ELF_FILE"
-"$OBJCOPY" -O ihex "$ELF_FILE" "${BUILD_DIR}/eBoxK2.hex"
-"$OBJCOPY" -O binary "$ELF_FILE" "${BUILD_DIR}/eBoxK2.bin"
+rm -f "${BUILD_DIR}/eBoxK2.hex" "${BUILD_DIR}/eBoxK2.bin"
+
+if ! "$OBJCOPY" -O ihex "$ELF_FILE" "${BUILD_DIR}/eBoxK2.hex"; then
+	rm -f "${BUILD_DIR}/eBoxK2.hex"
+	echo "Warning: failed to create ${BUILD_DIR}/eBoxK2.hex" >&2
+	fi
+
+if ! "$OBJCOPY" -O binary "$ELF_FILE" "${BUILD_DIR}/eBoxK2.bin"; then
+	rm -f "${BUILD_DIR}/eBoxK2.bin"
+	echo "Warning: failed to create ${BUILD_DIR}/eBoxK2.bin" >&2
+	fi
+
+HAS_FIRMWARE_IMAGE=false
+for firmware_image in "${BUILD_DIR}/eBoxK2.bin" "${BUILD_DIR}/eBoxK2.hex"; do
+	if [[ -s "$firmware_image" ]]; then
+		ls -lh "$firmware_image"
+		HAS_FIRMWARE_IMAGE=true
+	fi
+done
+
+if [[ "$HAS_FIRMWARE_IMAGE" != true ]]; then
+	echo "No non-empty firmware .bin or .hex file was created." >&2
+	exit 1
+fi
 
 echo "Firmware built in ${BUILD_DIR}"

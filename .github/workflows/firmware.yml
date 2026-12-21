@@ -34,6 +34,32 @@ jobs:
             build/Release/eBoxK2.hex
             build/Release/eBoxK2.bin
 
+      - name: Download uploaded firmware artifact
+        if: startsWith(github.ref, 'refs/heads/')
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-${{ github.sha }}
+          path: artifact-check
+
+      - name: Verify firmware image is in artifact
+        if: startsWith(github.ref, 'refs/heads/')
+        run: |
+          echo "Files downloaded from the firmware artifact:"
+          find artifact-check -maxdepth 1 -type f -printf '%f (%s bytes)\n'
+          has_firmware_image=false
+          for extension in bin hex; do
+            image="artifact-check/eBoxK2.${extension}"
+            if [[ -s "$image" ]]; then
+              ls -lh "$image"
+              has_firmware_image=true
+            fi
+          done
+          if [[ "$has_firmware_image" != true ]]; then
+            echo "::error::The artifact contains neither a non-empty eBoxK2.bin nor eBoxK2.hex."
+            exit 1
+          fi
+          echo "Verified the artifact contains at least one firmware image."
+
     #   - name: Create GitHub release
     #     if: startsWith(github.ref, 'refs/tags/v')
     #     env:
